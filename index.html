@@ -35,8 +35,12 @@ label{display:block;color:var(--muted);font-size:13px;margin:14px 0 6px}input,te
  <input class="search" id="search" placeholder="🔎 Rechercher un chant…" autocomplete="off">
  <div class="filters" id="filters"></div>
  <section id="list"></section>
- <div class="smallnote">Tes modifications sont sauvegardées sur cet appareil. Pense à exporter une copie de ta bibliothèque de temps en temps.</div>
-</main>
+ <div class="row" style="margin:14px 0">
+  <button class="secondary" id="exportBtn" type="button">📤 Exporter ma bibliothèque</button>
+  <button class="secondary" id="importBtn" type="button">📥 Restaurer une sauvegarde</button>
+  <input type="file" id="importFile" accept=".json,application/json" hidden>
+</div>
+<div class="smallnote">Tes modifications sont sauvegardées sur cet appareil. Pense à conserver une sauvegarde exportée.</div></main>
 <button class="fab" id="addBtn">＋ Ajouter un chant</button>
 <dialog id="editor">
  <h2 id="dialogTitle">Modifier le chant</h2>
@@ -63,8 +67,15 @@ let songs;
 try{songs=JSON.parse(localStorage.getItem("pianobook_songs"))||initialSongs}catch(e){songs=initialSongs}
 let active="all";
 const $=id=>document.getElementById(id);
-function save(){localStorage.setItem("pianobook_songs",JSON.stringify(songs))}
-function render(){
+function save(){
+  try{
+    localStorage.setItem("pianobook_songs",JSON.stringify(songs));
+    return true;
+  }catch(error){
+    throw new Error("La sauvegarde a échoué. Vérifie l'espace disponible sur ton appareil.");
+  }
+}
+ function render(){
  const counts={want:0,learning:0,learned:0,mastered:0};songs.forEach(s=>counts[s.status]++);
  $("stats").innerHTML=Object.entries(statusInfo).map(([k,v])=>`<div class="stat"><b>${v.emoji} ${counts[k]}</b><span>${v.label}</span></div>`).join("");
  const filters=[["all","Tous"],...Object.entries(statusInfo).map(([k,v])=>[k,v.emoji+" "+v.label])];
@@ -78,8 +89,136 @@ function render(){
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function edit(id){const s=songs.find(x=>x.id===id);$("dialogTitle").textContent=s?"Modifier le chant":"Ajouter un chant";$("songId").value=s?.id||"";$("title").value=s?.title||"";$("status").value=s?.status||"want";$("partP").checked=!!s?.parts.includes("P");$("partM").checked=!!s?.parts.includes("M");$("chords").value=s?.chords||"";$("notes").value=s?.notes||"";$("deleteWrap").style.display=s?"flex":"none";$("editor").showModal()}
 $("addBtn").onclick=()=>edit(null);$("cancel").onclick=()=>$("editor").close();$("search").addEventListener("input",render);
-$("songForm").onsubmit=e=>{e.preventDefault();const id=Number($("songId").value);const obj={id:id||Date.now(),title:$("title").value.trim(),status:$("status").value,parts:[$("partP").checked?"P":null,$("partM").checked?"M":null].filter(Boolean),chords:$("chords").value.trim(),notes:$("notes").value.trim()};if(id){songs=songs.map(s=>s.id===id?obj:s)}else songs.unshift(obj);save();$("editor").close();render()};
-$("deleteBtn").onclick=()=>{const id=Number($("songId").value);if(confirm("Supprimer ce chant de PianoBook ?")){songs=songs.filter(s=>s.id!==id);save();$("editor").close();render()}};
-render();
+$("songForm").onsubmit=e=>{
+  e.preventDefault();
+
+  const id=Number($("songId").value);
+  const obj={
+    id:id||Date.now(),
+    title:$("title").value.trim(),
+    status:$("status").value,
+    parts:[$("partP").checked?"P":null,$("partM").checked?"M":null].filter(Boolean),
+    chords:$("chords").value.trim(),
+    notes:$("notes").value.trim()
+  };
+
+  const previousSongs=songs;
+
+  if(id){
+    songs=songs.map(s=>s.id===id?obj:s);
+  }else{
+    songs.unshift(obj);
+  }
+
+  try{
+    save();
+  }catch(error){
+    songs=previousSongs;
+    alert(error.message);
+    return;
+  }
+
+  $("editor").close();
+  render();
+};
+
+$("deleteBtn").onclick=()=>{
+  const id=Number($("songId").value);
+
+  if(confirm("Supprimer ce chant de PianoBook ?")){
+    const previousSongs=songs;
+    songs=songs.filter(s=>s.id!==id);
+
+    try{
+      save();
+    }catch(error){
+      songs=previousSongs;
+      alert(error.message);
+      return;
+    }
+
+    $("editor").close();
+    render();
+  }
+}; 
+function downloadBackup(data,filename){
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download=filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+$("exportBtn").onclick=()=>{
+  downloadBackup({
+    app:"PianoBook",
+    version:1,
+    exportedAt:new Date().toISOString(),
+    songs:songs
+  },"PianoBook-sauvegarde.json");
+};
+
+$("importBtn").onclick=()=>$("importFile").click();
+
+$("importFile").onchange=async e=>{
+  const file=e.target.files[0];
+  if(!file)return;
+
+  const previousSongs=songs;
+
+  try{
+    const data=JSON.parse(await file.text());
+    const imported=Array.isArray(data)?data:data.songs;
+
+    const valid=Array.isArray(imported)&&
+      imported.length>0&&
+      imported.every(s=>
+        s&&
+        Number.isSafeInteger(s.id)&&
+        typeof s.title==="string"&&
+        s.title.trim().length>0&&
+        ["want","learning","learned","mastered"].includes(s.status)&&
+        Array.isArray(s.parts)&&
+        s.parts.every(p=>p==="P"||p==="M")&&
+        new Set(s.parts).size===s.parts.length&&
+        typeof s.chords==="string"&&
+        typeof s.notes==="string"
+      )&&
+      new Set(imported.map(s=>s.id)).size===imported.length;
+
+    if(!valid)throw new Error("Fichier de sauvegarde invalide.");
+
+    if(!confirm("Restaurer cette sauvegarde ? Une copie de ta bibliothèque actuelle sera conservée avant le remplacement."))return;
+
+    localStorage.setItem(
+      "pianobook_backup_before_restore_"+Date.now(),
+      JSON.stringify(previousSongs)
+    );
+
+    songs=imported.map(s=>({
+      id:s.id,
+      title:s.title.trim(),
+      status:s.status,
+      parts:[...s.parts],
+      chords:s.chords,
+      notes:s.notes
+    }));
+
+    save();
+    render();
+    alert("Bibliothèque restaurée avec succès !");
+
+  }catch(err){
+    songs=previousSongs;
+    alert("Restauration impossible : "+err.message);
+  }finally{
+    e.target.value="";
+  }
+};
+ render();
 if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(()=>{});
 </script></body></html>
