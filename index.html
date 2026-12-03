@@ -28,45 +28,48 @@ label{display:block;color:var(--muted);font-size:13px;margin:14px 0 6px}input,te
 .empty{text-align:center;color:var(--muted);padding:35px 10px}
 .smallnote{color:var(--muted);font-size:12px;line-height:1.45;margin-top:18px}
 
-/* Piano intégré */
-.topnav{display:flex;gap:8px;margin-top:14px}
-.topnav button{flex:1;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--panel);color:var(--text);font-weight:650}
-.topnav button.active{background:#3a3155;border-color:#8870c7}
-#pianoView{max-width:900px;margin:auto;padding:18px 12px 40px}
-.piano-panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px}
-.piano-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.piano-controls select,.piano-controls button{width:auto;min-width:0;padding:10px 12px}
-.piano-controls label{margin:0;display:flex;align-items:center;gap:8px}
-.piano-controls input[type=range]{width:115px;padding:0}
-.piano-scroll{overflow-x:auto;overflow-y:hidden;padding:8px 2px 14px;touch-action:pan-x;overscroll-behavior-x:contain}
-.piano-keys{height:220px;position:relative;display:flex;user-select:none;-webkit-user-select:none;min-width:max-content}
-.piano-white{height:220px;flex:0 0 auto;background:linear-gradient(180deg,#fff 0%,#e9e9ee 100%);border:1px solid #aaa;border-radius:0 0 7px 7px;position:relative;z-index:1;display:flex;align-items:flex-end;justify-content:center;padding-bottom:9px;color:#333;font-size:11px;touch-action:none}
-.piano-white.active{background:linear-gradient(180deg,#d9ccff,#a990ef)}
-.piano-black{position:absolute;top:0;height:137px;background:linear-gradient(90deg,#444,#09090d 35%,#25252c);border:1px solid #050507;border-radius:0 0 6px 6px;z-index:2;box-shadow:0 4px 5px #0007;color:#eee;font-size:9px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;touch-action:none}
-.piano-black.active{background:linear-gradient(180deg,#9b83dc,#55418c)}
-.piano-hint{color:var(--muted);font-size:12px;line-height:1.5;margin:10px 2px 0}
-.piano-chord{color:#d5c8ff;font-size:13px;min-height:20px;margin-top:10px}
-@media(max-width:420px){.piano-keys,.piano-white{height:195px}.piano-black{height:120px}}
+/* Assistant IA */
+#assistantView{max-width:760px;margin:auto;padding:18px 15px 40px}
+.ai-panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.ai-intro{color:var(--muted);font-size:14px;line-height:1.55}
+.ai-text{min-height:145px}
+
+.ai-list{display:grid;gap:10px;margin-top:14px}
+.ai-song{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:13px}
+.ai-song summary{font-weight:700;cursor:pointer}
+.ai-song label{margin-top:10px}
+.ai-song .row{margin-top:8px}
+.ai-song input[type=checkbox]{width:auto}
+.ai-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.ai-tools button{flex:1}
+.ai-status{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.45}
+.ai-hidden{display:none!important}
 </style></head>
 <body>
-<header><h1>🎹 PianoBook</h1><div class="sub">Ta bibliothèque de chants au piano</div><nav class="topnav"><button type="button" id="catalogueTab" class="active">📚 Bibliothèque</button><button type="button" id="pianoTab">🎹 Piano</button></nav></header>
-<section id="pianoView" hidden>
- <div class="piano-panel">
-  <h2 style="margin:2px 0 6px">Mon piano</h2>
-  <div class="piano-hint" style="margin-top:0">Joue directement avec tes doigts. Tu peux maintenir plusieurs touches en même temps.</div>
-  <div class="piano-controls" style="margin-top:14px">
-   <label>Mode <select id="pianoMode"><option value="basic">Basique</option><option value="sustain">Sustain</option><option value="chord">Accords</option></select></label>
-   <label>Octaves <select id="pianoOctaves"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></label>
-   <label>Taille <input id="pianoSize" type="range" min="34" max="68" value="48"></label>
+<header><h1>🎹 PianoBook</h1><div class="sub">Ta bibliothèque de chants au piano</div><nav class="topnav"><button type="button" id="catalogueTab" class="active">📚 Bibliothèque</button><button type="button" id="aiTab">✨ Assistant IA</button></nav></header>
+<section id="assistantView" hidden>
+ <div class="ai-panel">
+  <h2 style="margin:2px 0 8px">✨ Assistant IA</h2>
+  <p class="ai-intro">Prépare l’ajout de plusieurs chants dans ta bibliothèque. L’assistant pourra lire tes notes, repérer les titres, les cœurs de progression, les parties P/M et les suites de notes.</p><p class="smallnote">Bienvenue sur PianoBook ! Ta bibliothèque et tes enregistrements restent sur cet appareil : ils ne sont pas synchronisés avec d’autres appareils. Pense à exporter régulièrement une sauvegarde et à la conserver en lieu sûr.</p>
+  <label for="aiText">1. Colle tes notes ou ta liste de chants</label>
+  <textarea class="ai-text" id="aiText" placeholder="Exemple :
+Esprit de Dieu règne ❤️ (6-5-4-2-3-4-5-6) P M
+Tu sais satisfaire 🩷 M
+Saint oh éternel 💙"></textarea>
+  <div class="ai-tools"><button class="primary" type="button" id="aiAnalyze">Analyser le texte</button><button class="secondary" type="button" id="aiClear">Effacer</button></div>
+  <div id="aiStatus" class="ai-status" aria-live="polite">Colle simplement ta liste de chants, avec un chant par ligne, puis lance l’analyse.</div>
+  <section id="aiResults" class="ai-hidden">
+   <h3 id="aiResultTitle">Chants détectés</h3>
+   <div class="ai-status">Ouvre chaque chant pour vérifier ou corriger les informations avant l’ajout.</div>
+   <input class="search" id="aiSearch" type="search" placeholder="🔎 Rechercher un chant détecté…" autocomplete="off" style="margin-top:12px">
+   <div id="aiSearchCount" class="ai-status" aria-live="polite"></div>
+   <div id="aiSongList" class="ai-list"></div>
+   <button class="primary" type="button" id="aiAddAll" style="width:100%;margin-top:16px">Tout ajouter à ma bibliothèque</button>
+  </section>
+  <div style="margin-top:22px;padding-top:16px;border-top:1px solid var(--line);text-align:center">
+   <p class="ai-intro" style="margin:0 0 10px">Tu préfères remplir ta bibliothèque toi-même ? Aucun souci, tu peux aussi ajouter tes chants un par un.</p>
+   <button class="secondary" type="button" id="startManualBtn" style="width:100%">Commencer manuellement</button>
   </div>
-  <div class="piano-controls" style="margin-top:10px">
-   <button type="button" class="secondary" id="octaveDown">− Octave</button>
-   <span id="pianoRange" class="smallnote" style="margin:0">Do3 – Do5</span>
-   <button type="button" class="secondary" id="octaveUp">+ Octave</button>
-  </div>
-  <div class="piano-scroll" id="pianoScroll"><div class="piano-keys" id="pianoKeys"></div></div>
-  <div class="piano-chord" id="pianoFeedback" aria-live="polite">Prêt à jouer.</div>
-  <div class="piano-hint">Astuce : fais défiler le clavier horizontalement si toutes les touches ne tiennent pas à l’écran. Le son démarre au premier toucher.</div>
  </div>
 </section>
 <main id="catalogueView">
@@ -77,7 +80,9 @@ label{display:block;color:var(--muted);font-size:13px;margin:14px 0 6px}input,te
  <div class="row" style="margin:14px 0">
   <button class="secondary" id="exportBtn" type="button">📤 Exporter ma bibliothèque</button>
   <button class="secondary" id="importBtn" type="button">📥 Restaurer une sauvegarde</button>
+  <button class="secondary" id="importSongBtn" type="button">🎵 Importer un chant</button>
   <input type="file" id="importFile" accept=".json,application/json" hidden>
+  <input type="file" id="importSongFile" accept=".json,application/json" hidden>
 </div>
 <div class="smallnote">Tes modifications sont sauvegardées sur cet appareil. Pense à conserver une sauvegarde exportée.</div></main>
 <button class="fab" id="addBtn">＋ Ajouter un chant</button>
@@ -107,14 +112,18 @@ label{display:block;color:var(--muted);font-size:13px;margin:14px 0 6px}input,te
    <div class="smallnote" id="audioStatus" aria-live="polite">Aucun enregistrement pour ce chant.</div>
   </section>
   <div class="actions"><button type="button" class="secondary" id="cancel">Annuler</button><button class="primary" type="submit">Enregistrer</button></div>
-  <div class="actions" id="deleteWrap"><button type="button" class="danger" id="deleteBtn">Supprimer ce chant</button></div>
+  <div class="actions" id="deleteWrap"><button type="button" class="secondary" id="shareSongBtn">📤 Partager le chant</button><button type="button" class="danger" id="deleteBtn">Supprimer ce chant</button></div>
  </form>
 </dialog>
 <script>
 const initialSongs = [{"id": 1, "title": "Mélodie de base", "status": "mastered", "parts": [], "chords": "", "notes": ""}, {"id": 2, "title": "Esprit de Dieu règne", "status": "mastered", "parts": ["P", "M"], "chords": "6-5-4-2-3-4-5-6", "notes": ""}, {"id": 3, "title": "Je brille, cette saison je dois briller", "status": "mastered", "parts": ["P", "M"], "chords": "", "notes": ""}, {"id": 4, "title": "Saint saint saint oh éternel", "status": "mastered", "parts": ["P", "M"], "chords": "", "notes": ""}, {"id": 5, "title": "Mélodie venue du ciel", "status": "mastered", "parts": ["P", "M"], "chords": "6-5-4-2-6-5-1-5", "notes": ""}, {"id": 6, "title": "Aee aee aee aeeee", "status": "mastered", "parts": ["M"], "chords": "6-5-1-2-3-4-5-6", "notes": ""}, {"id": 7, "title": "Oh mon bien aimer", "status": "mastered", "parts": ["M", "P"], "chords": "6-4-1-3", "notes": ""}, {"id": 8, "title": "Yeshuuuaa", "status": "mastered", "parts": ["P", "M"], "chords": "4-4-5-6-5", "notes": ""}, {"id": 9, "title": "Le ciel est ouvert", "status": "mastered", "parts": ["M"], "chords": "6-4-1-3", "notes": ""}, {"id": 10, "title": "Saint oh éternel", "status": "want", "parts": ["M"], "chords": "", "notes": ""}, {"id": 11, "title": "Yahue sabaot", "status": "mastered", "parts": ["M"], "chords": "", "notes": ""}, {"id": 12, "title": "Monte ici eyaya", "status": "want", "parts": ["M"], "chords": "6-4-1-3 / 4bb-2-1 / 2-1-4bb-2-5bb", "notes": ""}, {"id": 13, "title": "Tu sais satisfaire", "status": "learned", "parts": ["M"], "chords": "", "notes": ""}, {"id": 14, "title": "Il est hors de question que tu passe sans me toucher", "status": "want", "parts": ["M"], "chords": "", "notes": ""}, {"id": 15, "title": "yeshua hamashiach", "status": "want", "parts": ["M"], "chords": "4-51-3ab-6 / 2-6-4-eb,f#,b-3ab-6", "notes": ""}, {"id": 16, "title": "Fais parler le sang de Jesus", "status": "want", "parts": ["M"], "chords": "", "notes": ""}, {"id": 17, "title": "Si tu l’invoque il se manifestera", "status": "learned", "parts": ["M"], "chords": "6-5-4-5", "notes": ""}, {"id": 18, "title": "Melodie bizarre", "status": "mastered", "parts": ["M"], "chords": "", "notes": ""}, {"id": 19, "title": "Cher esprit de Dieu", "status": "mastered", "parts": ["M"], "chords": "6-5-4-5-6", "notes": ""}, {"id": 20, "title": "Je veux la personne du saint esprit", "status": "want", "parts": ["M"], "chords": "", "notes": ""}, {"id": 21, "title": "Tu envahis", "status": "want", "parts": ["M"], "chords": "", "notes": ""}, {"id": 22, "title": "Jesus voit mon état", "status": "mastered", "parts": ["M"], "chords": "6-4-1-3", "notes": ""}, {"id": 23, "title": "Prend moi comme tu veux re#", "status": "mastered", "parts": [], "chords": "6-5-3-4", "notes": ""}, {"id": 24, "title": "Le rois fais son entrée", "status": "learned", "parts": [], "chords": "4-5-6-2-3-4-5-6", "notes": ""}, {"id": 25, "title": "Eyaya eyaya", "status": "want", "parts": [], "chords": "", "notes": ""}, {"id": 26, "title": "Tu es là oh Saint Esprit", "status": "want", "parts": [], "chords": "", "notes": ""}, {"id": 27, "title": "You are here", "status": "learning", "parts": ["M"], "chords": "4-1-5-6", "notes": ""}, {"id": 28, "title": "Coule à flot", "status": "want", "parts": [], "chords": "", "notes": ""}, {"id": 29, "title": "Esprit de vérité", "status": "mastered", "parts": [], "chords": "6-5-4-2-4-5-6", "notes": ""}, {"id": 30, "title": "Et les anges acclament, tu es saint", "status": "want", "parts": [], "chords": "", "notes": ""}, {"id": 31, "title": "Emmène moi là où je ne peut", "status": "want", "parts": [], "chords": "", "notes": ""}, {"id": 32, "title": "Ya de la joie dans la maison de Dieu", "status": "want", "parts": [], "chords": "", "notes": ""}, {"id": 33, "title": "Du lever du soleil", "status": "learned", "parts": [], "chords": "4-1-6-5-2-6-4-5-6", "notes": ""}, {"id": 34, "title": "Fais moi monter, dans les hauteurs", "status": "want", "parts": [], "chords": "", "notes": ""}, {"id": 35, "title": "Holy forever", "status": "want", "parts": [], "chords": "A# - 1-4-7-3-1-4", "notes": ""}, {"id": 36, "title": "Et les anges acclament, tu es saint", "status": "want", "parts": [], "chords": "", "notes": ""}, {"id": 37, "title": "Quand il descend, oui tout s’arrête", "status": "want", "parts": [], "chords": "", "notes": ""}, {"id": 38, "title": "Je veut faire ta volonté", "status": "want", "parts": [], "chords": "1-6-4-5-6-4-5-1", "notes": ""}, {"id": 39, "title": "Ee eeeee eeeeee aa aaaaa", "status": "learned", "parts": [], "chords": "6-5-4-5-6", "notes": ""}, {"id": 40, "title": "Je suis la tête, oui je suis bien plus que vainqueur, agallioooo", "status": "want", "parts": [], "chords": "", "notes": ""}, {"id": 41, "title": "Tu me demandes pourquoi j’aime le louer", "status": "want", "parts": [], "chords": "", "notes": ""}, {"id": 42, "title": "Merveilleux est notre Dieu", "status": "want", "parts": [], "chords": "", "notes": ""}];
 const statusInfo={want:{emoji:"💙",label:"À apprendre"},learning:{emoji:"🧡",label:"En apprentissage"},learned:{emoji:"🩷",label:"Appris"},mastered:{emoji:"❤️",label:"Validé à 100 %"}};
 let songs;
-try{songs=JSON.parse(localStorage.getItem("pianobook_songs"))||initialSongs}catch(e){songs=initialSongs}
+try{
+  const savedSongs=localStorage.getItem("pianobook_songs");
+  songs=savedSongs===null?[]:JSON.parse(savedSongs);
+  if(!Array.isArray(songs))songs=[];
+}catch(e){songs=[]}
 let active="all";
 const $=id=>document.getElementById(id);
 function save(){
@@ -196,7 +205,7 @@ async function edit(id){
  $("partM").checked=!!s?.parts.includes("M");
  $("chords").value=s?.chords||"";
  $("notes").value=s?.notes||"";
- $("deleteWrap").style.display=s?"flex":"none";
+ $("deleteWrap").style.display=s?"flex":"none";$("shareSongBtn").style.display=s?"inline-block":"none";
  $("audioSection").style.display=s?"block":"none";
  clearAudioUrl();
  if(s)await refreshAudio(s.id);
@@ -267,7 +276,7 @@ $("songForm").onsubmit=e=>{
   render();
 };
 
-$("deleteBtn").onclick=()=>{
+$("deleteBtn").onclick=async()=>{
   const id=Number($("songId").value);
 
   if(confirm("Supprimer ce chant de PianoBook ?")){
@@ -280,6 +289,12 @@ $("deleteBtn").onclick=()=>{
       songs=previousSongs;
       alert(error.message);
       return;
+    }
+
+    try{
+      await removeRecording(id);
+    }catch(error){
+      alert("Le chant a été supprimé, mais son ancien enregistrement n'a pas pu être effacé du stockage.");
     }
 
     $("editor").close();
@@ -315,6 +330,23 @@ $("exportBtn").onclick=async()=>{
 };
 
 $("importBtn").onclick=()=>$("importFile").click();
+$("importSongBtn").onclick=()=>$("importSongFile").click();
+function validateSharedSong(song){return !!song&&typeof song.title==="string"&&song.title.trim().length>0&&["want","learning","learned","mastered"].includes(song.status)&&Array.isArray(song.parts)&&song.parts.every(p=>p==="P"||p==="M")&&new Set(song.parts).size===song.parts.length&&typeof song.chords==="string"&&typeof song.notes==="string"}
+function base64ToBlob(data,type){if(typeof data!=="string"||data.length>30*1024*1024||!/^[A-Za-z0-9+/]*={0,2}$/.test(data))throw new Error("Données audio invalides ou trop volumineuses.");const binary=atob(data),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);return new Blob([bytes],{type:type||"application/octet-stream"})}
+function blobToBase64(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]);reader.onerror=()=>reject(reader.error||new Error("Lecture audio impossible."));reader.readAsDataURL(blob)})}
+const SHARE_API="https://pianobook-share-api.malikaarstand.workers.dev";
+async function importSharedSong(data){
+ if(data?.app!=="PianoBook"||data?.type!=="single-song"||data?.version!==1||!validateSharedSong(data.song))throw new Error("Ce lien ne contient pas de chant PianoBook valide.");
+ if(data.recording!==null&&data.recording!==undefined&&(!data.recording||typeof data.recording.type!=="string"||typeof data.recording.data!=="string"))throw new Error("L’enregistrement joint est invalide.");
+ const title=data.song.title.trim();if(!confirm("Ajouter « "+title+" » à ta bibliothèque ? Tes autres chants ne seront pas remplacés."))return false;
+ let newId=Date.now();while(songs.some(s=>String(s.id)===String(newId)))newId++;let audioSaved=false;
+ const imported={id:newId,title,status:data.song.status,parts:[...data.song.parts],chords:data.song.chords,notes:data.song.notes};
+ try{if(data.recording){await putRecording(newId,base64ToBlob(data.recording.data,data.recording.type));audioSaved=true}const previous=songs;songs=[imported,...songs];try{save()}catch(error){songs=previous;throw error}render();alert("« "+title+" » a été ajouté à ta bibliothèque"+(audioSaved?", avec son enregistrement.":"."));return true}catch(error){if(audioSaved)try{await removeRecording(newId)}catch(cleanupError){}throw error}
+}
+async function loadSharedSong(id){if(!/^[a-f0-9]{32}$/.test(id)){alert("Ce lien de partage est invalide.");return}try{const response=await fetch(SHARE_API+"/api/share/"+id,{headers:{Accept:"application/json"}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Lien introuvable ou expiré.");await importSharedSong(data)}catch(error){alert("Import du lien impossible : "+error.message)}}
+$("shareSongBtn").onclick=async()=>{const song=songs.find(s=>s.id===Number($("songId").value));if(!song)return;const button=$("shareSongBtn"),oldLabel=button.textContent;button.disabled=true;button.textContent="Création du lien…";try{const recording=await getRecording(song.id);const payload={app:"PianoBook",type:"single-song",version:1,exportedAt:new Date().toISOString(),song:{...song,parts:[...song.parts]},recording:recording?{type:recording.type||"application/octet-stream",data:await blobToBase64(recording)}:null};const response=await fetch(SHARE_API+"/api/share",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||"Le service de partage a refusé la demande.");const link=new URL("./",location.href);link.searchParams.set("share",result.id);try{await navigator.clipboard.writeText(link.href);alert("Lien créé et copié ! Il sera valable 30 jours. Tu peux l’envoyer sur WhatsApp.\n\n"+link.href)}catch{prompt("Voici ton lien de partage (valable 30 jours) :",link.href)}}catch(error){alert("Création du lien impossible : "+error.message)}finally{button.disabled=false;button.textContent=oldLabel}};
+$("importSongBtn").onclick=()=>{const link=prompt("Colle ici le lien PianoBook reçu :");if(!link)return;try{const url=new URL(link);const id=url.searchParams.get("share");if(url.origin!==location.origin||!id)throw new Error();loadSharedSong(id)}catch{alert("Ce lien ne semble pas être un lien de partage PianoBook valide.")}};
+$("importSongFile").onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{if(file.size>40*1024*1024)throw new Error("Ce fichier est trop volumineux.");await importSharedSong(JSON.parse(await file.text()))}catch(error){alert("Import du chant impossible : "+error.message)}finally{e.target.value=""}};
 
 $("importFile").onchange=async e=>{
   const file=e.target.files[0];
@@ -375,113 +407,140 @@ $("importFile").onchange=async e=>{
 
   }catch(err){
     songs=previousSongs;
-    alert("Restauration impossible : "+err.message);
+    try{save()}catch(rollbackError){}
+    alert("Restauration impossible : "+err.message+"\\nTa bibliothèque précédente a été rétablie si le stockage le permet.");
   }finally{
     e.target.value="";
   }
 };
 
-/* Piano virtuel PianoBook */
-let pianoStart=48,pianoAudio=null,pianoVoices=new Map(),pianoPointers=new Map();
-const pianoNames=["Do","Do♯","Ré","Ré♯","Mi","Fa","Fa♯","Sol","Sol♯","La","La♯","Si"];
-const pianoWhiteOffsets=[0,2,4,5,7,9,11];
-function pianoFrequency(midi){return 440*Math.pow(2,(midi-69)/12)}
-function pianoNoteName(midi){return pianoNames[midi%12]+(Math.floor(midi/12)-1)}
-function pianoEnsureAudio(){
- const AC=window.AudioContext||window.webkitAudioContext;
- if(!AC)throw new Error("Le son n'est pas pris en charge par ce navigateur.");
- if(!pianoAudio)pianoAudio=new AC();
- if(pianoAudio.state==="suspended")pianoAudio.resume();
+
+
+
+const AI_DRAFT_KEY="pianobook_ai_import_draft_v1";
+let aiDraft=null;
+function aiCleanSongTitle(value){
+ return String(value||"")
+  .normalize("NFC")
+  // Retire les puces, tirets et numéros placés avant le titre.
+  .replace(/^\s*(?:(?:[-–—•*·▪◦]+)\s*|(?:\d{1,3}[.)、])\s*)+/u,"")
+  // Retire les symboles parasites souvent ajoutés par l'OCR, sans toucher aux accents.
+  .replace(/[^\p{L}\p{N}\s'’\u2010-\u2014,.:!?]/gu," ")
+  .replace(/[|¦_~=<>]+/g," ")
+  .replace(/\s+/g," ")
+  .replace(/^[-–—•*·\s]+|[-–—•*·\s]+$/gu,"")
+  .trim();
 }
-function pianoPlayOne(midi,voiceId){
- pianoEnsureAudio();
- const now=pianoAudio.currentTime,osc=pianoAudio.createOscillator(),gain=pianoAudio.createGain();
- const mode=$("pianoMode").value;
- osc.type="triangle";osc.frequency.value=pianoFrequency(midi);
- gain.gain.setValueAtTime(0.0001,now);
- gain.gain.exponentialRampToValueAtTime(0.22,now+0.018);
- gain.gain.exponentialRampToValueAtTime(mode==="sustain"?0.13:0.075,now+0.16);
- osc.connect(gain);gain.connect(pianoAudio.destination);osc.start(now);
- const voice={osc,gain,midi};
- pianoVoices.set(voiceId,voice);
- return voice;
-}
-function pianoStopVoice(voiceId){
- const voice=pianoVoices.get(voiceId);if(!voice)return;
- const now=pianoAudio.currentTime,mode=$("pianoMode").value;
- voice.gain.gain.cancelScheduledValues(now);
- voice.gain.gain.setTargetAtTime(0.0001,now,mode==="sustain"?0.65:0.12);
- voice.osc.stop(now+(mode==="sustain"?2.2:0.55));
- pianoVoices.delete(voiceId);
-}
-function pianoWhiteIndexBefore(semitone){
- let count=0;for(let i=0;i<semitone;i++)if(pianoWhiteOffsets.includes(i%12))count++;
- return count;
-}
-function renderPiano(){
- const octaves=Number($("pianoOctaves").value),size=Number($("pianoSize").value),whiteCount=octaves*7+1;
- const root=$("pianoKeys");root.innerHTML="";root.style.width=(whiteCount*size)+"px";
- const total=octaves*12;
- for(let i=0;i<=total;i++){
-  if(i===total||pianoWhiteOffsets.includes(i%12)){
-   const midi=pianoStart+i,el=document.createElement("button");
-   el.type="button";el.className="piano-white";el.dataset.midi=midi;el.style.width=size+"px";
-   el.setAttribute("aria-label",pianoNoteName(midi));el.innerHTML="<span>"+(i%12===0?pianoNoteName(midi):"")+"</span>";
-   root.appendChild(el);
+function aiParseText(raw){
+ const lines=raw.replace(/\r\n?/g,"\n").split("\n").map(x=>x.trim()).filter(Boolean);
+ const result=[];
+ const hearts={"❤️":"mastered","🩷":"learned","🧡":"learning","💙":"want"};
+ for(const line of lines){
+  let status="want",clean=line;
+  for(const [heart,value] of Object.entries(hearts)){
+   if(clean.includes(heart)){status=value;clean=clean.replaceAll(heart," ");}
   }
+  const parts=[];
+  if(/\bP\b/i.test(clean))parts.push("P");
+  if(/\bM\b/i.test(clean))parts.push("M");
+  clean=clean.replace(/\b[PM]\b/gi," ");
+  let chords="";
+  clean=clean.replace(/\(([^)]*)\)/g,(_,inside)=>{chords=chords?chords+"\n"+inside.trim():inside.trim();return " "});
+  clean=clean.replace(/[❤️🩷🧡💙]/gu," ");
+  clean=aiCleanSongTitle(clean);
+  if(!clean)continue;
+  result.push({title:clean,status,parts,chords,notes:""});
  }
- const blackWidth=Math.max(22,Math.round(size*.62));
- for(let i=0;i<total;i++){
-  if([1,3,6,8,10].includes(i%12)){
-   const midi=pianoStart+i,el=document.createElement("button"),whiteBefore=pianoWhiteIndexBefore(i);
-   el.type="button";el.className="piano-black";el.dataset.midi=midi;
-   el.style.width=blackWidth+"px";el.style.left=((whiteBefore+1)*size-blackWidth/2)+"px";
-   el.setAttribute("aria-label",pianoNoteName(midi));root.appendChild(el);
-  }
+ return result;
+}
+function aiSaveDraft(){try{localStorage.setItem(AI_DRAFT_KEY,JSON.stringify({text:$("aiText").value,songs:aiDraft||[]}))}catch(e){}}
+function aiShowDraftPrompt(){
+ let saved=null;try{saved=JSON.parse(localStorage.getItem(AI_DRAFT_KEY)||"null")}catch(e){}
+ if(saved&&((saved.text||"").trim()||(saved.songs||[]).length)){
+  const resume=confirm("Tu as un import en cours, veux-tu le reprendre ?\\n\\nOK : Reprendre\\nAnnuler : Plus tard");
+  if(resume){$("aiText").value=saved.text||"";aiDraft=Array.isArray(saved.songs)?saved.songs:[];if(aiDraft.length)aiRenderResults();$("aiStatus").textContent="Ton brouillon a été retrouvé."}
  }
- $("pianoRange").textContent=pianoNoteName(pianoStart)+" – "+pianoNoteName(pianoStart+total);
 }
-function pianoStartNote(el,pointerId){
- const midi=Number(el.dataset.midi);if(!Number.isFinite(midi))return;
- const voiceId="p"+pointerId;
- if(pianoPointers.has(pointerId))return;
- try{
-  const mode=$("pianoMode").value;
-  const notes=mode==="chord"?[midi,midi+4,midi+7]:[midi];
-  notes.forEach((note,index)=>pianoPlayOne(note,voiceId+"-"+index));
-  pianoPointers.set(pointerId,{voiceIds:notes.map((_,index)=>voiceId+"-"+index),midi});
-  el.classList.add("active");
-  $("pianoFeedback").textContent=mode==="chord"?"Accord : "+pianoNoteName(midi)+" majeur":pianoNoteName(midi);
- }catch(error){$("pianoFeedback").textContent=error.message}
-}
-function pianoEndPointer(pointerId){
- const active=pianoPointers.get(pointerId);if(!active)return;
- active.voiceIds.forEach(pianoStopVoice);pianoPointers.delete(pointerId);
- document.querySelectorAll(".piano-white.active,.piano-black.active").forEach(el=>{
-  if(Number(el.dataset.midi)===active.midi)el.classList.remove("active");
+function aiFilterResults(){
+ const query=($("aiSearch")?.value||"").trim().toLocaleLowerCase("fr");
+ let visible=0;
+ $("aiSongList").querySelectorAll(".ai-song").forEach((card,index)=>{
+  const song=aiDraft[index];
+  const haystack=[song.title,statusInfo[song.status]?.label,...song.parts,song.chords,song.notes].join(" ").toLocaleLowerCase("fr");
+  const match=!query||haystack.includes(query);
+  card.hidden=!match;
+  if(match)visible++;
  });
+ $("aiSearchCount").textContent=query?visible+" chant(s) correspondant(s) sur "+aiDraft.length:"";
 }
-$("pianoKeys").addEventListener("pointerdown",e=>{
- const key=e.target.closest("[data-midi]");if(!key)return;
- e.preventDefault();key.setPointerCapture?.(e.pointerId);pianoStartNote(key,e.pointerId);
-});
-$("pianoKeys").addEventListener("pointerup",e=>pianoEndPointer(e.pointerId));
-$("pianoKeys").addEventListener("pointercancel",e=>pianoEndPointer(e.pointerId));
-$("pianoKeys").addEventListener("lostpointercapture",e=>pianoEndPointer(e.pointerId));
-$("pianoSize").oninput=renderPiano;
-$("pianoOctaves").onchange=renderPiano;
-$("octaveDown").onclick=()=>{pianoStart=Math.max(24,pianoStart-12);renderPiano()};
-$("octaveUp").onclick=()=>{pianoStart=Math.min(84,pianoStart+12);renderPiano()};
-$("pianoTab").onclick=()=>{
- $("catalogueView").hidden=true;$("pianoView").hidden=false;$("addBtn").style.display="none";
- $("pianoTab").classList.add("active");$("catalogueTab").classList.remove("active");
- renderPiano();
+function aiRenderResults(){
+ $("aiResults").classList.remove("ai-hidden");
+ $("aiResultTitle").textContent=aiDraft.length+" chant(s) détecté(s)";
+ $("aiSongList").innerHTML=aiDraft.map((song,i)=>`<details class="ai-song" open><summary>${i+1}. ${esc(song.title||"Sans titre")}</summary>
+ <label>Titre</label><input data-ai-field="title" data-ai-index="${i}" value="${esc(song.title)}">
+ <label>Progression</label><select data-ai-field="status" data-ai-index="${i}"><option value="want" ${song.status==="want"?"selected":""}>💙 À apprendre</option><option value="learning" ${song.status==="learning"?"selected":""}>🧡 En apprentissage</option><option value="learned" ${song.status==="learned"?"selected":""}>🩷 Appris</option><option value="mastered" ${song.status==="mastered"?"selected":""}>❤️ Validé à 100 %</option></select>
+ <label>Ce que tu connais</label><div class="row"><label class="choice"><input type="checkbox" data-ai-part="P" data-ai-index="${i}" ${song.parts.includes("P")?"checked":""}> Paroles (P)</label><label class="choice"><input type="checkbox" data-ai-part="M" data-ai-index="${i}" ${song.parts.includes("M")?"checked":""}> Mélodie (M)</label></div>
+ <label>Accords / notes / suites de chiffres</label><textarea data-ai-field="chords" data-ai-index="${i}">${esc(song.chords)}</textarea>
+ <label>Notes personnelles</label><textarea data-ai-field="notes" data-ai-index="${i}">${esc(song.notes)}</textarea>
+ </details>`).join("");
+ $("aiSongList").querySelectorAll("[data-ai-field]").forEach(el=>el.addEventListener("input",()=>{aiDraft[Number(el.dataset.aiIndex)][el.dataset.aiField]=el.value;aiSaveDraft()}));
+ $("aiSongList").querySelectorAll("[data-ai-part]").forEach(el=>el.addEventListener("change",()=>{const song=aiDraft[Number(el.dataset.aiIndex)],p=el.dataset.aiPart;song.parts=el.checked?[...new Set([...song.parts,p])]:song.parts.filter(x=>x!==p);aiSaveDraft();aiFilterResults()}));
+ $("aiSongList").querySelectorAll("[data-ai-field]").forEach(el=>el.addEventListener("input",aiFilterResults));
+ aiFilterResults();
+}
+$("aiSearch").addEventListener("input",aiFilterResults);
+$("aiAnalyze").onclick=()=>{
+ const parsed=aiParseText($("aiText").value);
+ if(!parsed.length){$("aiStatus").textContent="Je n’ai pas repéré de titre. Mets un chant par ligne, puis réessaie.";return}
+ aiDraft=parsed;aiRenderResults();aiSaveDraft();
+ $("aiStatus").textContent="Analyse locale terminée. Vérifie les informations : les éléments ambigus peuvent nécessiter une correction.";
+};
+$("aiClear").onclick=()=>{
+ if(!confirm("Effacer le texte et le brouillon de cet import ?"))return;
+ $("aiText").value="";aiDraft=[];$("aiResults").classList.add("ai-hidden");localStorage.removeItem(AI_DRAFT_KEY);$("aiStatus").textContent="Brouillon effacé.";
+};
+$("aiText").addEventListener("input",aiSaveDraft);
+$("aiAddAll").onclick=()=>{
+ if(!aiDraft?.length)return;
+ const additions=aiDraft.map(song=>({id:Date.now()+Math.floor(Math.random()*1000000),title:song.title.trim(),status:song.status,parts:[...song.parts],chords:song.chords.trim(),notes:song.notes.trim()})).filter(song=>song.title);
+ if(!additions.length){alert("Aucun titre valide à ajouter.");return}
+ const previous=songs;songs=[...additions,...songs];
+ try{save()}catch(error){songs=previous;alert(error.message);return}
+ localStorage.removeItem(AI_DRAFT_KEY);aiDraft=[];
+ $("aiText").value="";$("aiResults").classList.add("ai-hidden");
+ $("aiStatus").textContent=additions.length+" chant(s) ajouté(s) à ta bibliothèque !";
+ alert(additions.length+" chant(s) ajouté(s) à ta bibliothèque.");
+ render();
+ $("assistantView").hidden=true;$("catalogueView").hidden=false;$("addBtn").style.display="";
+ $("catalogueTab").classList.add("active");$("aiTab").classList.remove("active");
+};
+aiShowDraftPrompt();
+// Première visite : proposer directement l'Assistant IA aux nouveaux utilisateurs.
+// Les bibliothèques existantes ne sont ni modifiées ni réinitialisées.
+const isFirstVisit=localStorage.getItem("pianobook_songs")===null && localStorage.getItem("pianobook_welcome_seen")!=="1";
+if(isFirstVisit){
+ localStorage.setItem("pianobook_welcome_seen","1");
+ $("catalogueView").hidden=true;
+ $("assistantView").hidden=false;
+ $("addBtn").style.display="none";
+ $("aiTab").classList.add("active");
+ $("catalogueTab").classList.remove("active");
+}
+$("aiTab").onclick=()=>{
+ $("catalogueView").hidden=true;$("assistantView").hidden=false;$("addBtn").style.display="none";
+ $("aiTab").classList.add("active");$("catalogueTab").classList.remove("active");
+};
+$("startManualBtn").onclick=()=>{
+ $("assistantView").hidden=true;$("catalogueView").hidden=false; $("addBtn").style.display="";
+ $("catalogueTab").classList.add("active");$("aiTab").classList.remove("active");
 };
 $("catalogueTab").onclick=()=>{
- $("pianoView").hidden=true;$("catalogueView").hidden=false;$("addBtn").style.display="";
- $("catalogueTab").classList.add("active");$("pianoTab").classList.remove("active");
+ $("assistantView").hidden=true;$("catalogueView").hidden=false;$("addBtn").style.display="";
+ $("catalogueTab").classList.add("active");$("aiTab").classList.remove("active");
 };
 
  render();
+const incomingShare=new URL(location.href).searchParams.get("share");
+if(incomingShare){history.replaceState(null,"",location.pathname+location.hash);setTimeout(()=>loadSharedSong(incomingShare),400)}
 if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(()=>{});
 </script></body></html>
