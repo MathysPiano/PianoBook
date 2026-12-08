@@ -1242,7 +1242,7 @@ function playUiSound(kind='click'){
 }
 document.addEventListener('click',event=>{
  const target=event.target instanceof Element?event.target:null;if(!target)return;
- if(target.closest('.piano-key')||target.closest('#toggle')||target.closest('#soundToggle'))return;
+ if(target.closest('.piano-key,[data-piano-key],#toggle,#soundToggle'))return;
  const control=target.closest('button,[role="button"]');if(!control)return;
  if(control.id==='deleteBtn'||control.classList.contains('danger'))playUiSound('remove');
  else if(control.classList.contains('nav-btn')||control.classList.contains('tool-card')||control.closest('.quick'))playUiSound('nav');
