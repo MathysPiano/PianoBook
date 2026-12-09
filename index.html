@@ -234,7 +234,28 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#15121df0;backdr
 @keyframes cardSelect{0%{transform:scale(1)}45%{transform:scale(.975)}100%{transform:scale(1.012)}}
 @keyframes cardGlow{0%{opacity:.15}55%{opacity:1}100%{opacity:.8}}
 @media(prefers-reduced-motion:reduce){#list .song-card.is-opening,#list .song-card.is-opening:before{animation:none!important}}
-</style></head>
+</style><style>
+/* Bouton d'ajout visible pour les bibliothèques vides */
+#homeEmptyCta{
+  padding:10px;
+  border-radius:19px;
+  background:linear-gradient(135deg,#24243a,#342747);
+  border:1px solid #66558e;
+  box-shadow:0 8px 22px #08061155;
+}
+#homeEmptyCta button{
+  display:block;
+  width:100%;
+  min-height:46px;
+  border:1px solid #bba8f4;
+  border-radius:14px;
+  background:linear-gradient(135deg,#d9ccff,#b9a2f5);
+  color:#241b38;
+  font-weight:750;
+  box-shadow:0 3px 12px #08061144;
+}
+</style>
+</head>
 <body>
 <div class="app">
 <header><div class="brand"><div class="logo">♫</div><div><h1>PianoBook</h1><div class="tagline">Ton univers musical</div></div></div><div class="avatar" id="userAvatar" aria-label="Profil">P</div></header>
