@@ -235,25 +235,32 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#15121df0;backdr
 @keyframes cardGlow{0%{opacity:.15}55%{opacity:1}100%{opacity:.8}}
 @media(prefers-reduced-motion:reduce){#list .song-card.is-opening,#list .song-card.is-opening:before{animation:none!important}}
 </style><style>
-/* Bouton d'ajout visible pour les bibliothèques vides */
+/* Bouton d'ajout : contraste renforcé sur le thème violet */
 #homeEmptyCta{
   padding:10px;
   border-radius:19px;
-  background:linear-gradient(135deg,#24243a,#342747);
-  border:1px solid #66558e;
-  box-shadow:0 8px 22px #08061155;
+  background:linear-gradient(135deg,#191225,#28183d);
+  border:1px solid #9b7be8;
+  box-shadow:0 8px 22px #08061166;
 }
 #homeEmptyCta button{
   display:block;
   width:100%;
-  min-height:46px;
-  border:1px solid #bba8f4;
+  min-height:48px;
+  border:1px solid #d8c8ff;
   border-radius:14px;
-  background:linear-gradient(135deg,#d9ccff,#b9a2f5);
-  color:#241b38;
-  font-weight:750;
-  box-shadow:0 3px 12px #08061144;
+  background:linear-gradient(135deg,#8060d6,#6845bd);
+  color:#ffffff;
+  font-weight:800;
+  letter-spacing:.1px;
+  text-shadow:0 1px 2px #24143f88;
+  box-shadow:0 3px 12px #08061155;
 }
+#homeEmptyCta button:focus-visible{
+  outline:3px solid #eadfff;
+  outline-offset:3px;
+}
+#homeEmptyCta button:active{filter:brightness(1.12);transform:translateY(1px)}
 </style>
 </head>
 <body>
