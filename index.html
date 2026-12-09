@@ -248,9 +248,10 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#15121df0;backdr
 <div class="quick"><button onclick="go('metronome')"><span class="ico">⏱️</span><strong>Métronome</strong><small>Garder le tempo</small></button><button onclick="go('piano')"><span class="ico">🎹</span><strong>Piano virtuel</strong><small>Jouer et explorer les notes</small></button></div>
 
 </section>
-<section class="view" id="songs"><div class="eyebrow">Ta bibliothèque</div><h2>Mes morceaux</h2><p class="muted">Ton répertoire complet, avec ta progression et tes notes.</p><div id="catalogueView">
+<section class="view" id="songs"><div class="eyebrow">Ta bibliothèque</div><h2>Mes morceaux</h2><p class="muted">Ton répertoire complet, avec ta progression et tes notes.</p>
  <div class="stats" id="stats"></div>
- <button class="primary" id="addBtn" type="button" style="width:100%;margin:12px 0 8px">＋ Ajouter un chant</button>
+ <button class="primary" id="addBtn" type="button" style="width:100%;margin:12px 0 8px">＋ Ajouter un nouveau chant</button>
+ <div id="catalogueView">
  <input class="search" id="search" placeholder="🔎 Rechercher un chant…" autocomplete="off">
  <div class="filters" id="filters"></div>
  <section id="list"></section>
