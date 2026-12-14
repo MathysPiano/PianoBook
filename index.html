@@ -414,9 +414,9 @@ async function copyCurrentSection(){
   const parts=[song.title];
   if(song.chords?.trim())parts.push(song.chords.trim());
   if(song.notes?.trim())parts.push("Notes personnelles : "+song.notes.trim());
-  return parts.join("\\n");
+  return parts.join("\n");
  });
- const text=blocks.join("\\n\\n────────────────────\\n\\n");
+ const text=blocks.join("\n\n────────────────────\n\n");
  const button=$("copySectionBtn"),oldLabel=button?.textContent;
  try{
   if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(text);
