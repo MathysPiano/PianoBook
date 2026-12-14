@@ -175,6 +175,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#15121df0;backdr
 .nav-inner{width:min(100%,650px);display:grid;grid-template-columns:repeat(5,1fr);gap:3px}.nav-btn{border:0;background:transparent;color:#8f879e;border-radius:13px;padding:7px 2px 5px;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;transition:color .2s,background .2s}.nav-btn .nav-ico{font-size:20px}.nav-btn.active{color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--panel))}
 .toast{position:fixed;top:12px;left:50%;transform:translate(-50%,-20px);opacity:0;pointer-events:none;background:color-mix(in srgb,var(--accent) 18%,var(--panel));border:1px solid var(--line);color:var(--text);padding:10px 15px;border-radius:20px;font-size:12px;transition:.25s;z-index:10}.toast.show{opacity:1;transform:translate(-50%,0)}
 @media(min-width:650px){main{padding-left:24px;padding-right:24px}.hero{padding:30px}.nav-btn{font-size:11px}.stats{gap:13px}}
+.copy-section-btn{border:1px solid var(--accent2)!important;background:color-mix(in srgb,var(--accent) 18%,var(--panel2))!important;color:var(--text)!important;font-weight:750;min-height:44px;box-shadow:0 4px 14px color-mix(in srgb,var(--accent) 18%,transparent)}.copy-section-btn:disabled{opacity:.5;box-shadow:none}
 </style>
 <style>
 #catalogueView{max-width:none;margin:0;padding:0;background:transparent}
@@ -282,6 +283,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#15121df0;backdr
  <div id="catalogueView">
  <input class="search" id="search" placeholder="🔎 Rechercher un chant…" autocomplete="off">
  <div class="filters" id="filters"></div>
+ <button class="secondary copy-section-btn" id="copySectionBtn" type="button" style="width:100%;margin:2px 0 12px">📋 Copier les chants de cette section</button>
  <section id="list"></section>
  <div class="row" style="margin:14px 0">
   <button class="secondary" id="exportBtn" type="button">📤 Exporter ma bibliothèque</button>
@@ -392,11 +394,46 @@ function save(){
  const filters=[["all","Tous"],...Object.entries(statusInfo).map(([k,v])=>[k,v.emoji+" "+v.label])];
  $("filters").innerHTML=filters.map(([k,v])=>`<button class="filter ${active===k?"active":""}" data-filter="${k}">${v}</button>`).join("");
  document.querySelectorAll("[data-filter]").forEach(b=>b.onclick=()=>{active=b.dataset.filter;render()});
+ const copyButton=$("copySectionBtn");
+ if(copyButton){
+  const sectionName=active==="all"?"tout le répertoire":(statusInfo[active]?.label||"cette section");
+  const sectionCount=songs.filter(song=>active==="all"||song.status===active).length;
+  copyButton.textContent=active==="all"?"📋 Copier tous les chants":"📋 Copier les chants · "+(statusInfo[active]?.emoji||"")+" "+(statusInfo[active]?.label||"");
+  copyButton.disabled=sectionCount===0;
+  copyButton.title=sectionCount+" chant(s) dans "+sectionName;
+ }
  const q=$("search").value.trim().toLocaleLowerCase("fr");
  const shown=songs.filter(s=>(active==="all"||s.status===active)&&(`${s.title} ${s.chords} ${s.notes}`).toLocaleLowerCase("fr").includes(q));
  $("list").innerHTML=shown.length?shown.map((s,index)=>`<article class="song song-card" role="button" tabindex="0" aria-label="Ouvrir le chant ${esc(s.title)}" data-edit="${s.id}" style="--card-index:${index}"><div class="song-art">${statusInfo[s.status]?.emoji||"💙"}<span>♫</span></div><div class="songbody"><div class="songtitle">${esc(s.title)}</div><div class="meta">${[s.parts.includes("P")?"Paroles":"",s.parts.includes("M")?"Mélodie":"",statusInfo[s.status]?.label].filter(Boolean).join(" · ")||"À compléter"}</div>${s.chords?`<div class="chord">${esc(s.chords)}</div>`:""}<div class="song-open-hint">Voir le chant <span>↗</span></div></div><div class="song-chevron">›</div></article>`).join(""):'<div class="empty"><span>♫</span><strong>Aucun chant trouvé</strong><small>Essaie une autre recherche ou ajoute un nouveau chant.</small></div>';
  document.querySelectorAll("#list .song-card").forEach(card=>{let opening=false;const open=()=>{if(opening)return;opening=true;card.classList.add("is-opening");setTimeout(()=>card.classList.remove("is-opening"),240);setTimeout(()=>edit(Number(card.dataset.edit)),170)};card.addEventListener("click",open);card.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}})});
 }
+async function copyCurrentSection(){
+ const selected=songs.filter(song=>active==="all"||song.status===active);
+ if(!selected.length){toast("Aucun chant à copier dans cette section.");return}
+ const blocks=selected.map(song=>{
+  const parts=[song.title];
+  if(song.chords?.trim())parts.push(song.chords.trim());
+  if(song.notes?.trim())parts.push("Notes personnelles : "+song.notes.trim());
+  return parts.join("\\n");
+ });
+ const text=blocks.join("\\n\\n────────────────────\\n\\n");
+ const button=$("copySectionBtn"),oldLabel=button?.textContent;
+ try{
+  if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(text);
+  else{
+   const field=document.createElement("textarea");field.value=text;field.setAttribute("readonly","");
+   field.style.position="fixed";field.style.opacity="0";document.body.appendChild(field);field.select();
+   const copied=document.execCommand("copy");field.remove();if(!copied)throw new Error("Copie indisponible");
+  }
+  toast(selected.length+" chant"+(selected.length>1?"s":"")+" copié"+(selected.length>1?"s":"")+" !");
+ }catch(error){
+  const field=document.createElement("textarea");field.value=text;field.style.position="fixed";field.style.opacity="0";document.body.appendChild(field);field.select();
+  const copied=document.execCommand("copy");field.remove();
+  if(copied)toast(selected.length+" chant"+(selected.length>1?"s":"")+" copié"+(selected.length>1?"s":"")+" !");
+  else toast("La copie automatique n'est pas disponible sur cet appareil.");
+ }
+}
+$("copySectionBtn")?.addEventListener("click",copyCurrentSection);
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 let audioDbPromise;
 function openAudioDb(){
