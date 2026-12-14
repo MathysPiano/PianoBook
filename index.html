@@ -410,14 +410,13 @@ function save(){
 async function copyCurrentSection(){
  const selected=songs.filter(song=>active==="all"||song.status===active);
  if(!selected.length){toast("Aucun chant à copier dans cette section.");return}
- const statusHearts={want:"💙",learning:"🧡",learned:"🩷",mastered:"❤️"};
  const blocks=selected.map(song=>{
-  const parts=["- "+song.title+" "+(statusHearts[song.status]||"")];
+  const parts=[song.title];
   if(song.chords?.trim())parts.push(song.chords.trim());
   if(song.notes?.trim())parts.push("Notes personnelles : "+song.notes.trim());
   return parts.join("\n");
  });
- const text=blocks.join("\n\n");
+ const text=blocks.join("\n\n────────────────────\n\n");
  const button=$("copySectionBtn"),oldLabel=button?.textContent;
  try{
   if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(text);
@@ -967,7 +966,15 @@ function saveUsername(){
 }
 const PRACTICE_MODE_KEY='pianobook_practice_mode_v1';
 const PRACTICE_SESSIONS_KEY='pianobook_practice_sessions_v1';
-let practiceStartedAt=0,practiceTicker=null;
+const PRACTICE_ACTIVE_KEY='pianobook_practice_active_v1';
+let practiceStartedAt=0,practiceTicker=null,practiceSessionInfo=null;
+try{
+ const savedPractice=JSON.parse(localStorage.getItem(PRACTICE_ACTIVE_KEY)||'null');
+ if(savedPractice&&Number.isFinite(Number(savedPractice.startedAt))&&Number(savedPractice.startedAt)>0){
+  practiceStartedAt=Number(savedPractice.startedAt);
+  practiceSessionInfo={songId:savedPractice.songId??null,songTitle:savedPractice.songTitle||'Séance libre'};
+ }
+}catch(e){practiceStartedAt=0;practiceSessionInfo=null;}
 function getPracticeMode(){try{const mode=localStorage.getItem(PRACTICE_MODE_KEY)||'disabled';return mode==='training'||mode==='activity'||mode==='active'?'active':'disabled'}catch(e){return 'disabled'}}
 function getPracticeSessions(){try{const data=JSON.parse(localStorage.getItem(PRACTICE_SESSIONS_KEY)||'[]');return Array.isArray(data)?data.filter(s=>s&&Number.isFinite(Number(s.duration))&&Number(s.duration)>0):[]}catch(e){return []}}
 function setPracticeMode(mode){
@@ -994,26 +1001,39 @@ function renderPracticeWidget(){
  box.innerHTML='<div class="practice-top"><h3>🎯 Mode entraînement</h3><span class="practice-tag">À TON RYTHME</span></div><label for="practiceSongSelect">Morceau travaillé</label><select id="practiceSongSelect">'+options+'</select><div class="practice-clock" id="practiceClock">00:00</div><div class="practice-caption" id="practiceCaption">Prêt quand tu l’es.</div><div class="practice-actions"><button class="primary" id="practiceStartBtn" type="button" onclick="startTraining()">▶ Commencer</button><button class="secondary" id="practiceStopBtn" type="button" onclick="finishTraining()" disabled>■ Terminer</button></div>'+metrics+recentHtml+'<p class="practice-note">Lance une séance quand tu commences à jouer, puis termine-la pour enregistrer ton temps.</p>';
  if(practiceStartedAt)updatePracticeClock();
 }
+function ensurePracticeTicker(){
+ if(practiceStartedAt&&!practiceTicker)practiceTicker=setInterval(updatePracticeClock,1000);
+}
 function updatePracticeClock(){
  const clock=document.getElementById('practiceClock'),caption=document.getElementById('practiceCaption');
  if(clock&&practiceStartedAt)clock.textContent=formatPracticeTime((Date.now()-practiceStartedAt)/1000);
  if(caption&&practiceStartedAt)caption.textContent='Séance en cours…';
  const start=document.getElementById('practiceStartBtn'),stop=document.getElementById('practiceStopBtn');
  if(start)start.disabled=!!practiceStartedAt;if(stop)stop.disabled=!practiceStartedAt;
+ ensurePracticeTicker();
 }
 function startTraining(){
  if(practiceStartedAt)return;
- practiceStartedAt=Date.now();updatePracticeClock();practiceTicker=setInterval(updatePracticeClock,1000);
+ const select=document.getElementById('practiceSongSelect'),song=songs.find(s=>String(s.id)===(select?.value||''));
+ practiceStartedAt=Date.now();
+ practiceSessionInfo={songId:song?Number(song.id):null,songTitle:song?song.title:'Séance libre'};
+ try{localStorage.setItem(PRACTICE_ACTIVE_KEY,JSON.stringify({startedAt:practiceStartedAt,...practiceSessionInfo}))}catch(e){toast('Le chronomètre ne pourra pas être conservé si l’application se ferme.')}
+ updatePracticeClock();
  const caption=document.getElementById('practiceCaption');if(caption)caption.textContent='Séance en cours…';
 }
 function finishTraining(silent=false){
  if(!practiceStartedAt)return;
- const duration=Math.max(1,Math.round((Date.now()-practiceStartedAt)/1000)),select=document.getElementById('practiceSongSelect'),song=songs.find(s=>String(s.id)===(select?.value||''));
+ const duration=Math.max(1,Math.round((Date.now()-practiceStartedAt)/1000)),select=document.getElementById('practiceSongSelect'),song=songs.find(s=>String(s.id)===(select?.value||'')),saved=practiceSessionInfo||{};
  clearInterval(practiceTicker);practiceTicker=null;practiceStartedAt=0;
- const sessions=getPracticeSessions();sessions.push({id:Date.now(),date:new Date().toISOString(),duration,songId:song?Number(song.id):null,songTitle:song?song.title:'Séance libre'});
+ try{localStorage.removeItem(PRACTICE_ACTIVE_KEY)}catch(e){}
+ practiceSessionInfo=null;
+ const sessions=getPracticeSessions();sessions.push({id:Date.now(),date:new Date().toISOString(),duration,songId:song?Number(song.id):(saved.songId??null),songTitle:song?song.title:(saved.songTitle||'Séance libre')});
  try{localStorage.setItem(PRACTICE_SESSIONS_KEY,JSON.stringify(sessions.slice(-500)))}catch(e){toast('La séance n’a pas pu être sauvegardée.')}
  renderPracticeWidget();if(!silent)toast('Séance enregistrée · '+formatPracticeTime(duration));
 }
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&practiceStartedAt)updatePracticeClock()});
+window.addEventListener('pageshow',()=>{if(practiceStartedAt)updatePracticeClock()});
+
 function renderHome(){
  renderPracticeWidget();
  const emptyCta=document.getElementById('homeEmptyCta');if(emptyCta)emptyCta.hidden=songs.length!==0;
