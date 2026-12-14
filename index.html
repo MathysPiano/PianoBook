@@ -410,8 +410,9 @@ function save(){
 async function copyCurrentSection(){
  const selected=songs.filter(song=>active==="all"||song.status===active);
  if(!selected.length){toast("Aucun chant à copier dans cette section.");return}
+ const statusHearts={want:"💙",learning:"🧡",learned:"🩷",mastered:"❤️"};
  const blocks=selected.map(song=>{
-  const parts=["- "+song.title];
+  const parts=["- "+song.title+" "+(statusHearts[song.status]||"")];
   if(song.chords?.trim())parts.push(song.chords.trim());
   if(song.notes?.trim())parts.push("Notes personnelles : "+song.notes.trim());
   return parts.join("\n");
